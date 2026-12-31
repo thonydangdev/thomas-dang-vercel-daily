@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import {
+  ArticleBody,
+  ArticleBodySkeleton,
+} from "@/components/article/article-body";
 import { ArticleHeader } from "@/components/article/article-header";
 import { FeaturedImage } from "@/components/article/featured-image";
 import {
@@ -46,6 +50,7 @@ export default async function ArticlePage({
   params,
 }: PageProps<"/articles/[slug]">) {
   const { slug } = await params;
+  // Only the preview is loaded here. ArticleBody decides who gets the rest.
   const article = await getArticlePreview(slug);
   if (!article) notFound();
 
@@ -54,6 +59,9 @@ export default async function ArticlePage({
       <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <ArticleHeader article={article} />
         <FeaturedImage src={article.image} />
+        <Suspense fallback={<ArticleBodySkeleton teaser={article.teaser} />}>
+          <ArticleBody slug={slug} teaser={article.teaser} />
+        </Suspense>
       </article>
 
       <section

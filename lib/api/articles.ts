@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { getSubscriptionStatus } from "@/lib/subscription";
 import { ApiError } from "./client";
 import { newsApiRequest } from "./news";
 import type {
@@ -8,6 +9,7 @@ import type {
   ArticleSummary,
   BreakingNews,
   Category,
+  ContentBlock,
 } from "./types";
 
 type ArticleQuery = {
@@ -97,6 +99,24 @@ export async function getArticlePreview(
     ...toSummary(article),
     teaser: firstParagraph?.text ?? article.excerpt,
   };
+}
+
+export type ArticleAccess =
+  | { status: "active"; blocks: ContentBlock[] }
+  | { status: "inactive" | "unknown" };
+
+/**
+ * The paywall. The full body can only be read through this function, which
+ * checks the subscription itself, so no caller can skip the check. When the
+ * check fails ("unknown"), the body stays locked.
+ */
+export async function getArticleBody(
+  idOrSlug: string,
+): Promise<ArticleAccess> {
+  const status = await getSubscriptionStatus();
+  if (status !== "active") return { status };
+  const article = await getArticle(idOrSlug);
+  return { status, blocks: article?.content ?? [] };
 }
 
 export async function getCategories(): Promise<Category[]> {
