@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LogoMark } from "./logo";
 import { NavLinks, NavList } from "./nav-links";
+import { SubscriptionIndicator } from "./subscription/subscription-indicator";
 import { SITE_NAME } from "@/lib/site";
 
 export function SiteHeader() {
@@ -22,6 +23,9 @@ export function SiteHeader() {
             </Suspense>
           </nav>
         </div>
+        <Suspense fallback={<div className="skeleton h-10 w-24" />}>
+          <SubscriptionIndicator />
+        </Suspense>
       </div>
     </header>
   );
